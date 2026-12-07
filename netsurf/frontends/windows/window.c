@@ -1251,17 +1251,17 @@ nsws_window_command(HWND hwnd,
 
 	case IDM_HELP_CONTENTS:
 		nsws_window_go(hwnd,
-			       "about:welcome"); /* JESUSSAVES-v1.1.2 */
+			       "about:welcome"); /* JESUSSAVES-v1.1.3 */
 		break;
 
 	case IDM_HELP_GUIDE:
 		nsws_window_go(hwnd,
-			       "about:changelog"); /* JESUSSAVES-v1.1.2 */
+			       "about:changelog"); /* JESUSSAVES-v1.1.3 */
 		break;
 
 	case IDM_HELP_INFO:
 		nsws_window_go(hwnd,
-			       "about:credits"); /* JESUSSAVES-v1.1.2 */
+			       "about:credits"); /* JESUSSAVES-v1.1.3 */
 		break;
 
 	case IDM_HELP_ABOUT:
@@ -1276,16 +1276,21 @@ nsws_window_command(HWND hwnd,
 		if (GetFocus() != gw->urlbar)
 			break;
 
-		int len = SendMessage(gw->urlbar, WM_GETTEXTLENGTH, 0, 0);
-		char addr[len + 1];
+		/* JESUSSAVES-v1.1.3 AUDIT-FIX: the length is validated BEFORE the
+		 * stack buffer is sized (the old VLA was allocated first, so an
+		 * absurd or negative length was already undefined behaviour), and
+		 * the copy is clamped to what WM_GETTEXT really returned. */
+		int len = (int)SendMessage(gw->urlbar, WM_GETTEXTLENGTH, 0, 0);
+		char addr[8192 + 1];
 		char *term;
 
-		/* JESUSSAVES-v1.1.2 AUDIT-FIX: the VLA above is on the stack;
-		 * refuse absurd lengths instead of overflowing it */
+		if (len <= 0 || len > 8192) {
+			break;
+		}
+		len = (int)SendMessage(gw->urlbar, WM_GETTEXT, (WPARAM)(len + 1), (LPARAM)addr);
 		if (len < 0 || len > 8192) {
 			break;
 		}
-		SendMessage(gw->urlbar, WM_GETTEXT, (WPARAM)(len + 1), (LPARAM)addr);
 		addr[len] = '\0';
 		NSLOG(netsurf, INFO, "launching %s\n", addr);
 
@@ -1302,7 +1307,7 @@ nsws_window_command(HWND hwnd,
 			break;
 		}
 
-		/* JESUSSAVES-v1.1.2 FIX: the Windows address bar never used the
+		/* JESUSSAVES-v1.1.3 FIX: the Windows address bar never used the
 		 * web-search core, so plain words were rejected as bad URLs and
 		 * DuckDuckGo search (and Bible references) never ran from it.
 		 * Addresses still navigate directly; verses open as NKJV passages on Bible Gateway;

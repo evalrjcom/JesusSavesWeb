@@ -1,9 +1,9 @@
 #!/bin/bash
-# Toolchain glue for the static Windows build.  JesusSaves v1.1.2
+# Toolchain glue for the static Windows build.  JesusSaves v1.1.3
 #  - $JS_ROOT/mwbin: unversioned names for the win32-thread-model mingw-w64 tools (NetSurf's
 #    windows Makefile.tools looks for them via GCCSDK_INSTALL_CROSSBIN)
 #  - regex.h / libgnurx.a shim on top of TRE (run after deps64.sh)
-set -e
+set -euo pipefail
 R=${JS_ROOT:-$HOME/jesussaves-build}
 T=x86_64-w64-mingw32
 mkdir -p "$R/mwbin" "$R/mw64/include" "$R/mw64/lib"

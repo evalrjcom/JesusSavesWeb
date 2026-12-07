@@ -1,8 +1,15 @@
-# JesusSaves v1.1.2 — Changelog
+# JesusSaves v1.1.3 — Changelog
 
 JesusSaves is a modified build of NetSurf 3.11 (GPLv2). NetSurf is the work of the NetSurf Developers; changes are by the JesusSaves project.
 
-## v1.1.2 (this release)
+## v1.1.3 (this release) — audit release
+- **Fixed (windows/window.c):** the address-bar buffer was a stack VLA sized *before* the length check, so an oversized or negative text length was undefined behaviour; length is now validated first, a fixed 8 KB buffer is used and the copy is clamped to what `WM_GETTEXT` returned.
+- **Supply chain (fetch_deps.sh):** every third-party checkout (fresh or cached) is verified against the exact commit hash it was built with, so a moved upstream tag aborts the build; `pipefail` added to the build scripts.
+- **Tests/CI:** new `tools/fuzz_scripture.c` mutation fuzzer (300k inputs through parse/find/url/text/preview under ASan+UBSan; 3M clean locally) runs in the `scripture-tests` job.
+- Audited with no defect found: `scripture.c` (bounds, overflow, UTF-8, truncation), `link_collect_text`, `search_web_omni` hook, curl DNS pin (fail-closed), native-CA option.
+- Version bumped to 1.1.3 everywhere (version.c, useragent.c, Makefile.defaults, installer, scripts, CI, docs).
+
+## v1.1.2
 - Address-bar Bible references now open the **NKJV** on Bible Gateway (`version=NKJV`); the hover preview stays the built-in public-domain KJV (NKJV text is copyrighted and not embedded).
 - Version bumped to 1.1.2 in version.c, useragent.c, Makefile.defaults, installer, scripts, CI and docs.
 

@@ -1,4 +1,4 @@
-# JesusSaves v1.1.2 - CI: invariants, scripture tests, static Windows x86_64 build, release on tag.
+# JesusSaves v1.1.3 - CI: invariants, scripture tests, static Windows x86_64 build, release on tag.
 name: Build and test
 
 on:
@@ -62,6 +62,11 @@ jobs:
             -I. -o "$RUNNER_TEMP/test_scripture" ../tools/test_scripture.c \
             desktop/scripture.c desktop/scripture_kjv.c -lz
           "$RUNNER_TEMP/test_scripture"
+          # v1.1.3: 300k mutated inputs through parse/find/url/text/preview under ASan+UBSan
+          gcc -std=gnu99 -Wall -Wextra -g -fsanitize=address,undefined -fno-sanitize-recover=undefined \
+            -I. -o "$RUNNER_TEMP/fuzz_scripture" ../tools/fuzz_scripture.c \
+            desktop/scripture.c desktop/scripture_kjv.c -lz
+          "$RUNNER_TEMP/fuzz_scripture" 300000
 
   windows-static:
     name: Static Windows x86_64 build
